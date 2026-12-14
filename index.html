@@ -5204,6 +5204,31 @@
 })();
 </script>
 
+<script>
+(function(){
+  // Quiet "someone is visiting" alert to Sheri's phone (via the free ntfy app).
+  // It skips Sheri's own devices (open the site once with ?me=1), crawlers,
+  // preview sites, and repeat visits from the same browser within 30 minutes.
+  try {
+    if (!/(^|\.)songsbysheri\.com$/.test(location.hostname)) return;
+    if (/[?&]me=1\b/.test(location.search)) { localStorage.setItem('sbs-me', '1'); return; }
+    if (localStorage.getItem('sbs-me')) return;
+    if (/bot|crawl|spider|slurp|preview|facebookexternalhit|headless/i.test(navigator.userAgent)) return;
+    var last = +localStorage.getItem('sbs-ping') || 0;
+    if (Date.now() - last < 30 * 60 * 1000) return;
+    localStorage.setItem('sbs-ping', String(Date.now()));
+    var from = '';
+    try { from = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+    var page = location.pathname === '/' ? 'home page' : location.pathname;
+    fetch('https://ntfy.sh/sbs-visits-55e50a62cf', {
+      method: 'POST',
+      body: 'Someone is visiting Songs by Sheri: ' + page + (from ? ' (from ' + from + ')' : ''),
+      headers: { 'Title': 'Songs by Sheri visitor', 'Tags': 'musical_note' },
+      keepalive: true
+    }).catch(function(){});
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
 
